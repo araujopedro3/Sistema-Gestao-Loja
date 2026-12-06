@@ -1,6 +1,6 @@
 # Status do projeto
 
-**Atualizado em 2026-12-05.** Versão **0.4.4**: MVP completo (SPEC §2), PDV com modo sem conexão, PWA, backup cifrado no Google Drive e instalador para Windows. O nome exibido pelo sistema é definido na instalação (padrão "Loja de Roupas").
+**Atualizado em 2026-12-05.** Versão **0.4.5**: MVP completo (SPEC §2), PDV com modo sem conexão, PWA, backup cifrado no Google Drive e instalador para Windows. O nome exibido pelo sistema é definido na instalação (padrão "Loja de Roupas").
 
 Informações operacionais de instalações reais (computadores, contas, credenciais, ocorrências e relatório de auditoria de segurança) ficam fora deste repositório.
 

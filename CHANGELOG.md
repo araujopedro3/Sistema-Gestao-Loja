@@ -2,7 +2,7 @@
 
 Da mais recente para a mais antiga.
 
-## Não lançado
+## 0.4.5 — 2026-12-05
 - Nome da loja configurável: definido na instalação (`-NomeLoja`, guardado em `config\loja.json`) e exibido na tela de entrada, na aba do navegador, no aplicativo (manifesto gerado pelo servidor), nos atalhos do Windows e nos alertas de backup. Padrão "Loja de Roupas". Instalações anteriores mantêm o nome do atalho existente ao atualizar.
 - Preparação para repositório público: licença MIT, `SECURITY.md`, documentação sem dados de instalações reais e relatório de auditoria mantido fora do repositório.
 - Sistema de demonstração para apresentações (`scripts\demonstracao.ps1`): banco próprio `loja_demonstracao`, porta 8082, dados fictícios criados pela API (18 produtos, 10 clientes, cerca de 58 vendas em 30 dias, fiado atrasado, crediário, fornecedores e contas a pagar). Recriado sozinho no primeiro uso de cada dia; não toca na instalação da loja nem nos backups.
