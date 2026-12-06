@@ -202,7 +202,7 @@ Todas as opções estão em `infra/backup/backup.properties.exemplo`. Qualquer u
 
 - **Docker e o `rclone.conf`:** gere o arquivo no próprio servidor com `rclone config --config ./segredos/rclone/rclone.conf`, usando o fluxo sem navegador do item 3.3. **Não copie** o `rclone.conf` do Windows: além de conter o token, a autorização antiga está comprometida. A pasta precisa permitir escrita, porque o rclone renova o token e regrava o arquivo.
 - **Fotos em hospedagem gerenciada:** se o provedor não oferecer disco persistente, as fotos se perdem a cada nova publicação. Nesse caso é preciso um volume persistente ou um armazenamento de objetos. Avalie isso ao escolher a hospedagem; nada disso foi implementado ainda.
-- **Alertas:** `alerta.url` recebe um POST JSON com `{sistema, evento, mensagem, text, dataHora}`. O campo `text` é compatível com webhooks de Slack, Discord (via `/slack`) e Google Chat. Sem webhook, o aviso aparece no sistema e no registro.
+- **Alertas:** `alerta.url` recebe um POST JSON com `{sistema, evento, mensagem, text, dataHora}`. O campo `text` é compatível com webhooks de Slack, Discord (via `/slack`) e Google Chat. Sem webhook, o aviso aparece no sistema e no registro. Na instalação para Windows também há aviso por e-mail (seção 8.1.1).
 
 ## 7. Segurança
 - Os backups são cifrados **antes** de sair do computador. O Google só guarda dados ilegíveis.
@@ -219,7 +219,14 @@ ferramenta-backup testar-restauracao
 ```
 O comando baixa o backup mais recente, confere o hash, decifra e valida o manifesto. Em seguida restaura num banco temporário `restauracao_teste_*`, recupera e confere as fotos, valida a consistência (estoque = movimentações, caderneta = dívidas, vendas = recebido + fiado, migrações) e **apaga o banco temporário**.
 
-Faça uma vez por mês e depois de toda mudança de computador ou servidor.
+Faça uma vez por mês e depois de toda mudança de computador ou servidor. Na instalação para Windows, o teste mensal é **automático**: a tarefa "Loja Roupas - Teste mensal" roda todos os dias às 10h (ou ao ligar o computador) e executa o teste quando o do mês ainda não passou. Se falhar, repete no dia seguinte. Manual: `C:\LojaRoupas\scripts\teste-mensal.ps1 -Agora`.
+
+### 8.1.1 Aviso por e-mail (Windows)
+`powershell -ExecutionPolicy Bypass -File C:\LojaRoupas\scripts\configurar-email.ps1` (o Windows bloqueia scripts digitados direto no PowerShell) pergunta o e-mail que envia (Gmail), o que recebe e a **senha de app** do Gmail (exige verificação em duas etapas; criada em <https://myaccount.google.com/apppasswords>), e envia um e-mail de teste. A partir daí:
+- todo mês chega o resultado do teste de restauração (**OK** ou **FALHOU**, com os detalhes);
+- todo dia em que o backup diário falhar chega um aviso.
+
+A senha de app fica cifrada pelo Windows em `config\email.json` (só o usuário do Windows que a configurou, naquele computador, consegue usá-la). Os envios, sem conteúdo, ficam em `logs\avisos-email.log`. Para desligar: `configurar-email.ps1 -Remover`. Para trocar a senha: rode o script de novo.
 
 ### 8.2 Recuperação total em infraestrutura nova
 1. **Preparar o servidor:** um computador Windows ou Linux com Java 21, cliente e servidor MySQL 8 (ou um MySQL gerenciado) e rclone.

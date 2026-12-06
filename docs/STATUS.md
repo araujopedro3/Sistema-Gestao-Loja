@@ -1,6 +1,6 @@
 # Status do projeto
 
-**Atualizado em 2026-12-05.** Versão **0.4.5**: MVP completo (SPEC §2), PDV com modo sem conexão, PWA, backup cifrado no Google Drive e instalador para Windows. O nome exibido pelo sistema é definido na instalação (padrão "Loja de Roupas").
+**Atualizado em 2026-12-05.** Versão **0.4.6**: MVP completo (SPEC §2), PDV com modo sem conexão, PWA, backup cifrado no Google Drive com teste mensal automático e aviso por e-mail, e instalador para Windows. O nome exibido pelo sistema é definido na instalação (padrão "Loja de Roupas").
 
 Informações operacionais de instalações reais (computadores, contas, credenciais, ocorrências e relatório de auditoria de segurança) ficam fora deste repositório.
 
@@ -25,6 +25,7 @@ Todos os módulos do SPEC §2, integrados ao backend e ao MySQL. Detalhes em [FU
 | Criptografia (JUnit) | automatizado | 13/13: tamanhos-limite, alteração de bytes, truncamento no limite de bloco, troca de blocos, chave errada |
 | Retenção e calendário (JUnit) | automatizado | 5/5 |
 | Backup com o Google Drive real | real | `verificar`, `executar` (exportado, cifrado, enviado, hash conferido, baixado e decifrado) e `testar-restauracao` em banco temporário |
+| Teste mensal e aviso por e-mail (instalação isolada, SMTP falso local, sem Drive), 05/12/2026 | local | tarefas registradas (02h e 10h); e-mail de teste com senha de app sem espaços e cifrada; teste mensal OK com e-mail; no mesmo mês, a tarefa não repete; teste sem backup acessível → e-mail FALHOU; backup diário com falha → e-mail; sem configuração, nenhum envio; acentos em UTF-8 no assunto e no corpo |
 | Teste de mutação manual (remoção de bloqueios e estornos) | local | os testes falharam, como esperado |
 | Revisão independente de QA / segurança | revisão | corrigidos os itens altos e médios |
 | Perfil `prod` | local | sem credenciais não inicia; cookies `Secure`, HSTS e CSP presentes |
@@ -36,6 +37,7 @@ Todos os módulos do SPEC §2, integrados ao backend e ao MySQL. Detalhes em [FU
 - **Início automático após reiniciar o Windows.**
 - **Imagens Docker (app e backup) e Caddy/HTTPS:** não executados; o `infra/Caddyfile` não foi validado pelo binário do Caddy.
 - **Instalador em Windows limpo.**
+- **Envio real pelo Gmail** (depende da senha de app do usuário) e execução da tarefa do teste mensal pelo Agendador do Windows (validada chamando o script).
 - **Firefox, Safari, aparelhos físicos, leitor de código de barras físico** (simulado por teclado).
 
 ## Limitações aceitas

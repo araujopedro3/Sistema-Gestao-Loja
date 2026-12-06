@@ -7,7 +7,7 @@ param(
   # Nome nos atalhos, na tela de entrada e no aplicativo. Padrao: o da instalacao existente, ou 'Loja de Roupas'.
   [string]$NomeLoja,
  [string]$JavaHome, [string]$MysqlBin,
-  [string]$Rclone, [string]$NomeTarefa = 'Loja Roupas - Backup', [string]$PastaInicializar = [Environment]::GetFolderPath('Startup'),
+  [string]$Rclone, [string]$NomeTarefa = 'Loja Roupas - Backup', [string]$NomeTarefaTeste = 'Loja Roupas - Teste mensal', [string]$PastaInicializar = [Environment]::GetFolderPath('Startup'),
   [string]$PastaAtalho = [Environment]::GetFolderPath('Desktop'), [switch]$SemAgendamento,
   # Versao a instalar (padrao: a gerada por scripts\build.ps1). Permite testar a atualizacao com outro .jar.
   [string]$Jar
@@ -187,8 +187,14 @@ if (-not $SemAgendamento) {
   # Semanais (domingo) e mensais (dia 1) sao decididos pela propria ferramenta, inclusive quando o dia foi perdido.
   $ajustes = New-ScheduledTaskSettingsSet -StartWhenAvailable -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries -MultipleInstances IgnoreNew -ExecutionTimeLimit (New-TimeSpan -Hours 3)
   Register-ScheduledTask -TaskName $NomeTarefa -Action $acao -Trigger (New-ScheduledTaskTrigger -Daily -At '02:00') -Settings $ajustes -Force | Out-Null
+  # Teste mensal da restauracao: conferido todos os dias as 10h, executa uma vez por mes (ver teste-mensal.ps1).
+  $acaoTeste = New-ScheduledTaskAction -Execute $ps -Argument "-NoProfile -WindowStyle Hidden -ExecutionPolicy Bypass -File `"$(Join-Path $Destino 'scripts\teste-mensal.ps1')`""
+  Register-ScheduledTask -TaskName $NomeTarefaTeste -Action $acaoTeste -Trigger (New-ScheduledTaskTrigger -Daily -At '10:00') -Settings $ajustes -Force | Out-Null
 }
 Write-Output "Pronto: http://localhost:$($cfg.porta)"
+if (-not (Test-Path (Join-Path $Destino 'config\email.json'))) {
+  Write-Output "Avisos por e-mail (teste mensal do backup e falhas do backup diario): powershell -ExecutionPolicy Bypass -File `"$(Join-Path $Destino 'scripts\configurar-email.ps1')`""
+}
 if ($script:chaveNova) {
   Write-Output ''
   Write-Output 'IMPORTANTE: foi criada a chave que protege os backups. Guarde uma copia AGORA, fora deste computador:'

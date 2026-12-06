@@ -39,6 +39,7 @@ Status: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE` (implementada e validada por te
 | Itens restantes da auditoria (seção 5.2/5.3) | — | TODO | ver relatório da auditoria |
 | Importar caderneta de papel | — | TODO | adiada pelo proprietário |
 | Nome da loja configurável na instalação | — | DONE (branch `publico`) | `AutenticacaoApiTest.nomeDaLoja…`, E2E "tela de entrada…", teste isolado do instalador |
+| Teste mensal automático e aviso por e-mail | — | DONE (0.4.6) | teste isolado com SMTP falso; envio real depende da senha de app |
 | Preparar repositório público (MIT, SECURITY.md, docs sem dados reais) | — | DONE (branch `publico`) | varredura de segredos e dados pessoais |
 | Imagens Docker e Caddy (alternativa em servidor) | — | TODO | não necessárias para a instalação local; não executadas |
 

@@ -21,19 +21,32 @@ Nao precisa instalar nada antes: Java, MySQL e rclone ja vem dentro desta pasta.
 4. No final aparece "Pronto: http://localhost:8080" e o atalho
    com o nome da loja na area de trabalho.
 
+Os comandos abaixo sao digitados no PowerShell (menu Iniciar -> PowerShell).
+O Windows bloqueia scripts digitados direto; por isso eles comecam com
+"powershell -ExecutionPolicy Bypass -File" (libera so aquela execucao).
+
 5. IMPORTANTE: guarde a chave dos backups fora do computador:
-     C:\LojaRoupas\scripts\ferramenta-backup.ps1 mostrar-chave
+     powershell -ExecutionPolicy Bypass -File C:\LojaRoupas\scripts\ferramenta-backup.ps1 mostrar-chave
+
+6. Avisos por e-mail (resultado do teste mensal do backup e falhas do
+   backup diario). Antes, na conta Google de backup: ative a verificacao
+   em duas etapas e crie uma "senha de app" em
+   https://myaccount.google.com/apppasswords . Depois rode:
+     powershell -ExecutionPolicy Bypass -File C:\LojaRoupas\scripts\configurar-email.ps1
+   Chega um e-mail de teste. O teste do backup roda sozinho todo mes.
 
 Se o Google Drive nao conectar
 ------------------------------
 Coloque o rclone.conf em %APPDATA%\rclone\ (crie a pasta se nao existir) e rode:
-  C:\LojaRoupas\scripts\ferramenta-backup.ps1 verificar
+  powershell -ExecutionPolicy Bypass -File C:\LojaRoupas\scripts\ferramenta-backup.ps1 verificar
 Se aparecer erro de autorizacao (token expirado):
   C:\LojaRoupas\ferramentas\rclone.exe config reconnect google_backup:
   (abre o navegador: entre na conta de backup e clique em Permitir)
 
 Comandos uteis
 --------------
+(no PowerShell, sempre com "powershell -ExecutionPolicy Bypass -File" antes)
+Testar o backup:   C:\LojaRoupas\scripts\teste-mensal.ps1 -Agora
 Parar o sistema:   C:\LojaRoupas\scripts\parar.ps1
 Iniciar:           C:\LojaRoupas\scripts\iniciar.ps1
 Backup agora:      C:\LojaRoupas\scripts\ferramenta-backup.ps1 executar

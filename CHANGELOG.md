@@ -2,6 +2,13 @@
 
 Da mais recente para a mais antiga.
 
+## Não lançado
+- Instruções (LEIA-ME do instalador, documentação e mensagem final do instalador) mostram os comandos com `powershell -ExecutionPolicy Bypass -File`, porque o Windows bloqueia scripts digitados direto no PowerShell.
+
+## 0.4.6 — 2026-12-05
+- Teste de restauração do backup automático todo mês (tarefa "Loja Roupas - Teste mensal", conferida diariamente às 10h; repete no dia seguinte se falhar).
+- Aviso por e-mail (Gmail com senha de app, cifrada pelo Windows): resultado de cada teste mensal (OK ou FALHOU) e falhas do backup diário. Configuração por `scripts\configurar-email.ps1`, que envia um e-mail de teste.
+
 ## 0.4.5 — 2026-12-05
 - Nome da loja configurável: definido na instalação (`-NomeLoja`, guardado em `config\loja.json`) e exibido na tela de entrada, na aba do navegador, no aplicativo (manifesto gerado pelo servidor), nos atalhos do Windows e nos alertas de backup. Padrão "Loja de Roupas". Instalações anteriores mantêm o nome do atalho existente ao atualizar.
 - Preparação para repositório público: licença MIT, `SECURITY.md`, documentação sem dados de instalações reais e relatório de auditoria mantido fora do repositório.

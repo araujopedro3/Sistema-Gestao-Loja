@@ -2,6 +2,7 @@
 $ErrorActionPreference = 'Stop'
 $script:Raiz = Split-Path $PSScriptRoot -Parent
 $script:ArquivoConfig = Join-Path $Raiz 'config\loja.json'
+$script:ArquivoEmail = Join-Path $Raiz 'config\email.json'
 
 function Get-Config {
   if (-not (Test-Path $ArquivoConfig)) { throw "Instalacao nao encontrada em $Raiz." }
@@ -81,6 +82,46 @@ function Invoke-FerramentaBackup([string[]]$argumentos) {
   & $java '-Dstdout.encoding=UTF-8' '-Dstderr.encoding=UTF-8' "-Dloader.main=br.com.lojaderoupas.backup.FerramentaBackup" -cp (Join-Path $Raiz 'loja-roupas.jar') org.springframework.boot.loader.launch.PropertiesLauncher @argumentos --config (Join-Path $Raiz 'config\backup.properties') 2>&1 |
     ForEach-Object { Write-Host $_ }
   return $LASTEXITCODE
+}
+
+# Como Invoke-FerramentaBackup, mas tambem devolve as linhas impressas (para o aviso por e-mail).
+# Somente para comandos sem perguntas (executar, testar-restauracao): a saida nao e interativa.
+function Invoke-FerramentaBackupComSaida([string[]]$argumentos) {
+  $cfg = Get-Config
+  $java = Join-Path $cfg.javaHome 'bin\java.exe'
+  $ErrorActionPreference = 'Continue'
+  $anterior = $null
+  try { $anterior = [Console]::OutputEncoding; [Console]::OutputEncoding = [Text.Encoding]::UTF8 } catch { $anterior = $null }
+  try {
+    $linhas = @(& $java '-Dstdout.encoding=UTF-8' '-Dstderr.encoding=UTF-8' "-Dloader.main=br.com.lojaderoupas.backup.FerramentaBackup" -cp (Join-Path $Raiz 'loja-roupas.jar') org.springframework.boot.loader.launch.PropertiesLauncher @argumentos --config (Join-Path $Raiz 'config\backup.properties') 2>&1 |
+      ForEach-Object { "$_" })
+    $codigo = $LASTEXITCODE
+  } finally { if ($anterior) { try { [Console]::OutputEncoding = $anterior } catch { } } }
+  $linhas | ForEach-Object { Write-Host $_ }
+  [pscustomobject]@{ Codigo = $codigo; Linhas = $linhas }
+}
+
+# Aviso por e-mail (configurado por scripts\configurar-email.ps1). Sem configuracao, nao faz nada.
+# Nunca interrompe o backup: o resultado do envio fica em logs\avisos-email.log (sem senhas nem conteudo).
+function Send-AvisoEmail([string]$assunto, [string]$corpo) {
+  if (-not (Test-Path $ArquivoEmail)) { return $false }
+  $registro = Join-Path $Raiz 'logs\avisos-email.log'
+  try {
+    $e = Get-Content $ArquivoEmail -Raw -Encoding UTF8 | ConvertFrom-Json
+    $nome = (Get-Config).nomeLoja; if (-not $nome) { $nome = 'Loja de Roupas' }
+    [Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor [Net.SecurityProtocolType]::Tls12
+    $cred = New-Object PSCredential $e.remetente, ($e.senha | ConvertTo-SecureString)
+    $p = @{ SmtpServer = $e.servidor; Port = [int]$e.porta; Credential = $cred; From = $e.remetente; To = $e.destinatario
+      Subject = "[$nome] $assunto"; Body = $corpo; Encoding = [Text.Encoding]::UTF8; ErrorAction = 'Stop'; WarningAction = 'SilentlyContinue' }
+    if ($e.ssl -ne $false) { $p.UseSsl = $true }
+    Send-MailMessage @p
+    Add-Content $registro "$(Get-Date -Format s) enviado: $assunto" -Encoding UTF8
+    return $true
+  } catch {
+    Add-Content $registro "$(Get-Date -Format s) FALHA ao enviar '$assunto': $($_.Exception.Message)" -Encoding UTF8
+    Write-Host "Aviso por e-mail nao enviado: $($_.Exception.Message)"
+    return $false
+  }
 }
 
 function Stop-Aplicacao {

@@ -8,7 +8,8 @@
 3. `.\scripts\instalar-loja.ps1 -NomeLoja "Nome da sua loja"`: pergunta e-mail e senha do administrador, cria a chave de backup e agenda o backup diário das 02:00.
 4. **Guarde a chave:** `C:\LojaRoupas\scripts\ferramenta-backup.ps1 mostrar-chave` → gerenciador de senhas + cópia impressa.
 5. Abra o atalho com o nome da loja na área de trabalho (<http://localhost:8080>).
-6. `C:\LojaRoupas\scripts\ferramenta-backup.ps1 executar` e depois `testar-restauracao.ps1`, antes de lançar dados reais e uma vez por mês.
+6. `C:\LojaRoupas\scripts\ferramenta-backup.ps1 executar` e depois `testar-restauracao.ps1`, antes de lançar dados reais. Depois disso, o teste de restauração roda sozinho uma vez por mês.
+7. Avisos por e-mail (resultado do teste mensal e falhas do backup diário): `powershell -ExecutionPolicy Bypass -File C:\LojaRoupas\scripts\configurar-email.ps1` ([BACKUP.md](BACKUP.md) §8.1.1).
 
 O sistema inicia com o Windows (após entrar na conta). Backup: cifrado, para o Google Drive, todos os dias às 02:00 (ou ao ligar o PC), com 7 diários, 4 semanais e 6 mensais. Detalhes e recuperação: [BACKUP.md](BACKUP.md).
 
@@ -16,6 +17,8 @@ O sistema inicia com o Windows (após entrar na conta). Backup: cifrado, para o 
 |---|---|
 | Iniciar / parar | `C:\LojaRoupas\scripts\iniciar.ps1` / `parar.ps1` |
 | Backup agora / diagnóstico | `C:\LojaRoupas\scripts\ferramenta-backup.ps1 executar` / `verificar` |
+| Teste de restauração agora | `C:\LojaRoupas\scripts\teste-mensal.ps1 -Agora` (envia o resultado por e-mail, se configurado) |
+| Aviso por e-mail | `C:\LojaRoupas\scripts\configurar-email.ps1` (configura e envia um teste) / `-Remover` |
 | Restaurar | `C:\LojaRoupas\scripts\restaurar.ps1 -Backup <nome>` (pede confirmação e salva o estado atual antes) |
 | Atualizar | `.\scripts\build.ps1` e `.\scripts\instalar-loja.ps1` (cópia local cifrada antes; mantém a versão anterior se falhar) |
 
