@@ -13,8 +13,7 @@ Copy-Item "$proj\scripts\instalar-loja.ps1" "$pkg\scripts\"
 Copy-Item "$proj\infra\loja\*.ps1", "$proj\infra\loja\icone.ico" "$pkg\infra\loja\"
 Copy-Item "$proj\backend\target\loja-roupas.jar" "$pkg\backend\target\"
 Copy-Item "$proj\instalador\INSTALAR.ps1", "$proj\instalador\INSTALAR.bat", "$proj\instalador\LEIA-ME.txt" $pkg
-if ($NomeLoja) { [IO.File]::WriteAllText("$pkg
-ome-loja.txt", $NomeLoja.Trim(), (New-Object Text.UTF8Encoding $false)) }
+if ($NomeLoja) { [IO.File]::WriteAllText((Join-Path $pkg 'nome-loja.txt'), $NomeLoja.Trim(), (New-Object Text.UTF8Encoding $false)) }
 
 # Java 21 (sem jmods, desnecessarios para executar)
 $jdk = "$env:USERPROFILE\.jdks\ms-21.0.12.1"
