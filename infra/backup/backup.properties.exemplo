@@ -1,0 +1,39 @@
+# Modelo de configuração da ferramenta de backup. Copie para FORA do repositório e restrinja o acesso (chmod 600).
+# Toda chave pode ser sobrescrita por variável de ambiente: banco.senha -> BACKUP_BANCO_SENHA.
+# Senhas podem vir de arquivo: banco.senha.arquivo=/run/secrets/senha_backup
+
+banco.host=127.0.0.1
+banco.porta=3306
+banco.nome=loja_roupas
+# Usuário somente leitura (ver docs/BACKUP.md, seção "Usuário do banco").
+banco.usuario=loja_backup
+banco.senha=
+# Usuário com permissão de criar bancos: necessário para testar-restauracao e restaurar.
+banco.admin.usuario=
+banco.admin.senha=
+# Pasta dos programas mysql/mysqldump (vazio = PATH).
+mysql.bin=
+
+# Fotos dos produtos (app.uploads.diretorio do sistema).
+arquivos.diretorio=/dados/uploads
+
+rclone.executavel=rclone
+# Vazio = local padrão do rclone (~/.config/rclone/rclone.conf ou %APPDATA%\rclone\rclone.conf).
+rclone.config=
+remoto=google_backup
+remoto.pasta=BACKUPS/Sistema-Loja
+
+# Chave de criptografia: FORA dos backups e com cópia guardada em outro lugar.
+chave.arquivo=/segredos/chave-backup.txt
+trabalho.diretorio=/dados/backup
+
+agendamento.hora=02:00
+agendamento.fuso=America/Sao_Paulo
+retencao.diarios=7
+retencao.semanais=4
+retencao.mensais=6
+retencao.locais=7
+espaco.minimo-livre-local-mb=500
+tentativas=3
+# Opcional: recebe POST JSON {sistema, evento, mensagem, text, dataHora} em falhas.
+alerta.url=

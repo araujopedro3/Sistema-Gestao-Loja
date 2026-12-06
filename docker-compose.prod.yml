@@ -1,0 +1,105 @@
+# Produção em VPS: docker compose -f docker-compose.prod.yml up -d --build
+# Somente o Caddy (80/443) é exposto. Banco e aplicação ficam na rede interna.
+# NÃO EXECUTADO até o momento (ver docs/STATUS.md).
+name: loja-roupas-prod
+
+x-registro: &registro
+  driver: json-file
+  options: { max-size: 10m, max-file: '5' }
+
+services:
+  mysql:
+    image: mysql:8.4
+    restart: unless-stopped
+    logging: *registro
+    command: ["--character-set-server=utf8mb4", "--collation-server=utf8mb4_0900_ai_ci"]
+    environment:
+      MYSQL_DATABASE: loja_roupas
+      MYSQL_USER: loja_app
+      MYSQL_PASSWORD: ${DB_PASSWORD:?defina DB_PASSWORD no .env}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?defina MYSQL_ROOT_PASSWORD no .env}
+      BACKUP_DB_PASSWORD: ${BACKUP_DB_PASSWORD:?defina BACKUP_DB_PASSWORD no .env}
+      TZ: America/Sao_Paulo
+    volumes:
+      - mysql_dados:/var/lib/mysql
+      - ./infra/mysql-init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "MYSQL_PWD=$$MYSQL_PASSWORD mysql -h 127.0.0.1 -u $$MYSQL_USER -e 'SELECT 1' $$MYSQL_DATABASE"]
+      interval: 10s
+      timeout: 5s
+      retries: 20
+      start_period: 30s
+
+  app:
+    build: { context: ., target: app }
+    restart: unless-stopped
+    logging: *registro
+    depends_on:
+      mysql:
+        condition: service_healthy
+    environment:
+      DB_URL: jdbc:mysql://mysql:3306/loja_roupas?sslMode=PREFERRED&allowPublicKeyRetrieval=true
+      DB_USERNAME: loja_app
+      DB_PASSWORD: ${DB_PASSWORD}
+      ADMIN_NOME: ${ADMIN_NOME:-Administrador}
+      ADMIN_EMAIL: ${ADMIN_EMAIL:-}
+      ADMIN_SENHA: ${ADMIN_SENHA:-}
+      BACKUP_ESTADO_ARQUIVO: /dados/backup/registros/estado.json
+    volumes:
+      - uploads:/dados/uploads
+      - backup_trabalho:/dados/backup:ro
+
+  # Backup diário às 02h (America/Sao_Paulo), semanal aos domingos e mensal no dia 1, cifrado, para o Google Drive.
+  backup:
+    build: { context: ., target: backup }
+    restart: unless-stopped
+    logging: *registro
+    depends_on:
+      mysql:
+        condition: service_healthy
+    environment:
+      BACKUP_BANCO_HOST: mysql
+      BACKUP_BANCO_PORTA: "3306"
+      BACKUP_BANCO_NOME: loja_roupas
+      BACKUP_BANCO_USUARIO: loja_backup
+      BACKUP_BANCO_SENHA: ${BACKUP_DB_PASSWORD}
+      BACKUP_BANCO_ADMIN_USUARIO: root
+      BACKUP_BANCO_ADMIN_SENHA: ${MYSQL_ROOT_PASSWORD}
+      BACKUP_ARQUIVOS_DIRETORIO: /dados/uploads
+      BACKUP_REMOTO: google_backup
+      BACKUP_REMOTO_PASTA: BACKUPS/Sistema-Loja
+      # O rclone renova o token de acesso e reescreve o arquivo: por isso a pasta não é somente leitura.
+      BACKUP_RCLONE_CONFIG: /segredos/rclone/rclone.conf
+      BACKUP_CHAVE_ARQUIVO: /segredos/chave/chave-backup.txt
+      BACKUP_TRABALHO_DIRETORIO: /dados/backup
+      BACKUP_ALERTA_URL: ${BACKUP_ALERTA_URL:-}
+      TZ: America/Sao_Paulo
+    volumes:
+      - uploads:/dados/uploads:ro
+      - backup_trabalho:/dados/backup
+      - ./segredos/rclone:/segredos/rclone
+      - ./segredos/chave:/segredos/chave:ro
+
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    logging: *registro
+    depends_on:
+      app:
+        condition: service_healthy
+    environment:
+      DOMINIO: ${DOMINIO:?defina DOMINIO no .env}
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./infra/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_dados:/data
+      - caddy_config:/config
+
+volumes:
+  mysql_dados:
+  uploads:
+  backup_trabalho:
+  caddy_dados:
+  caddy_config:

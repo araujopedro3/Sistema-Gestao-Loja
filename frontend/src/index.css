@@ -1,0 +1,81 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/bricolage-grotesque';
+@import '@fontsource-variable/figtree';
+
+@theme {
+  --font-sans: 'Figtree Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-titulo: 'Bricolage Grotesque Variable', 'Figtree Variable', sans-serif;
+
+  --color-denim-950: #131c32;
+  --color-denim-900: #1b2845;
+  --color-denim-800: #25365c;
+  --color-denim-700: #2f4778;
+  --color-denim-600: #3b62b0;
+  --color-denim-300: #a9bbdd;
+  --color-denim-200: #cbd6ea;
+  --color-denim-100: #e3e9f5;
+  --color-denim-50: #f1f4fa;
+
+  --color-linha-700: #8f4a14;
+  --color-linha-600: #b4601f;
+  --color-linha-500: #cf7a33;
+  --color-linha-100: #fbebdc;
+
+  --color-tela: #f4f5f8;
+  --color-tinta: #1a2233;
+  --color-suave: #566176;
+  --color-borda: #dde2eb;
+
+  --color-ok: #1b7046;
+  --color-ok-fundo: #e3f4ea;
+  --color-perigo: #b3261e;
+  --color-perigo-fundo: #fceae8;
+  --color-aviso: #7d5200;
+  --color-aviso-fundo: #fdf2d5;
+}
+
+@layer base {
+  html { color-scheme: light; -webkit-text-size-adjust: 100%; }
+  body { @apply bg-tela font-sans text-tinta antialiased; font-size: 15px; }
+  h1, h2, h3 { font-family: var(--font-titulo); letter-spacing: -0.01em; text-wrap: balance; }
+  button:not(:disabled), [role='button'], summary { cursor: pointer; }
+  :focus-visible { outline: 2px solid var(--color-denim-600); outline-offset: 2px; }
+  input[type='date'] { min-height: 1.5em; }
+  dialog { color: inherit; }
+}
+
+/* Assinatura visual: costura (pesponto) usada como divisor. */
+@utility costura { border-top: 2px dashed var(--color-linha-500); }
+@utility costura-clara { border-top: 2px dashed var(--color-denim-200); }
+@utility num { font-variant-numeric: tabular-nums; }
+@utility cartao { @apply rounded-xl border border-borda bg-white; }
+@utility campo {
+  @apply block w-full rounded-lg border border-[#b9c2d3] bg-white px-3 py-2 text-tinta placeholder:text-[#7c879b];
+  min-height: 42px;
+  &:focus { outline: 2px solid var(--color-denim-600); outline-offset: -1px; border-color: transparent; }
+  &[aria-invalid='true'] { border-color: var(--color-perigo); }
+  &:disabled { @apply bg-tela text-suave; }
+}
+
+/* Em telas estreitas cada linha da tabela vira um bloco rotulado. */
+@media (max-width: 639px) {
+  .tabela thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .tabela, .tabela tbody, .tabela tr, .tabela td { display: block; width: 100%; }
+  .tabela tr { padding: 0.6rem 1rem; border-bottom: 1px solid var(--color-borda); }
+  .tabela td { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; padding: 0.2rem 0; text-align: right; border: 0; }
+  .tabela td::before { content: attr(data-rotulo); color: var(--color-suave); font-size: 0.85rem; text-align: left; flex-shrink: 0; }
+  .tabela td[data-principal='true'] { display: block; text-align: left; font-size: 1rem; padding-bottom: 0.35rem; }
+  .tabela td[data-principal='true']::before, .tabela td[data-rotulo='']::before { content: none; }
+  .tabela td[data-vazio='true'] { display: none; }
+}
+
+@media print {
+  body { background: white; font-size: 12px; }
+  .nao-imprimir { display: none !important; }
+  .cartao { border: 0; }
+  main { padding: 0 !important; margin: 0 !important; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}

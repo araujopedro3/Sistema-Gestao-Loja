@@ -1,0 +1,39 @@
+SISTEMA DA LOJA DE ROUPAS - INSTALACAO EM OUTRO COMPUTADOR
+===========================================================
+
+Nao precisa instalar nada antes: Java, MySQL e rclone ja vem dentro desta pasta.
+
+1. Extraia o .zip numa pasta do computador (ex.: C:\instalador-loja).
+   Nao rode direto de dentro do .zip.
+
+2. (Para o backup no Google Drive) Copie o arquivo rclone.conf que voce
+   recebeu separado para DENTRO desta pasta, ao lado do INSTALAR.bat.
+   O instalador conecta o Drive sozinho e depois apaga esse arquivo daqui.
+
+3. Clique duas vezes em INSTALAR.bat.
+   - Se o Windows mostrar "O Windows protegeu o computador":
+     Mais informacoes -> Executar assim mesmo.
+   - Responda se este sera o computador OFICIAL da loja (S) ou um TESTE (N).
+     No teste, os backups vao para uma pasta separada no Drive.
+   - Informe o nome da loja, se for perguntado (Enter = "Loja de Roupas").
+   - Informe o e-mail e a senha do administrador (10 ou mais caracteres).
+
+4. No final aparece "Pronto: http://localhost:8080" e o atalho
+   com o nome da loja na area de trabalho.
+
+5. IMPORTANTE: guarde a chave dos backups fora do computador:
+     C:\LojaRoupas\scripts\ferramenta-backup.ps1 mostrar-chave
+
+Se o Google Drive nao conectar
+------------------------------
+Coloque o rclone.conf em %APPDATA%\rclone\ (crie a pasta se nao existir) e rode:
+  C:\LojaRoupas\scripts\ferramenta-backup.ps1 verificar
+Se aparecer erro de autorizacao (token expirado):
+  C:\LojaRoupas\ferramentas\rclone.exe config reconnect google_backup:
+  (abre o navegador: entre na conta de backup e clique em Permitir)
+
+Comandos uteis
+--------------
+Parar o sistema:   C:\LojaRoupas\scripts\parar.ps1
+Iniciar:           C:\LojaRoupas\scripts\iniciar.ps1
+Backup agora:      C:\LojaRoupas\scripts\ferramenta-backup.ps1 executar

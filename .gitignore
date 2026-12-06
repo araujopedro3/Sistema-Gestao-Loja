@@ -1,0 +1,48 @@
+# Java / Maven
+target/
+*.class
+*.jar
+!.mvn/wrapper/maven-wrapper.jar
+
+# Node
+node_modules/
+dist/
+.vite/
+
+# IDE
+.idea/
+.vscode/
+*.iml
+
+# Environment / secrets
+.env
+.env.*
+!.env.example
+application-local.properties
+.claude/settings.local.json
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Ambiente local do projeto
+.local/
+backend/uploads/
+backups/
+logs/
+*.log
+frontend/playwright-report/
+frontend/test-results/
+*.tsbuildinfo
+backend/src/main/resources/static/
+
+# Segredos de backup (chave, rclone.conf, propriedades com senha)
+segredos/
+rclone.conf
+backup.properties
+chave-backup*.txt
+*.lbk
+
+# Evidencias e relatorio da auditoria (contem senhas de teste e detalhes da maquina): mantidos fora do repositorio.
+AUDITORIA.md
+audit/
